@@ -1,0 +1,5 @@
+# Install with:  crontab deploy/crontab   (as root on the droplet)
+# 9am Pacific: due-date reminders and overdue flags
+0 17 * * * cd /opt/commongood && docker compose -f deploy/docker-compose.yml exec -T app python -m app.cli daily >> /var/log/commongood-daily.log 2>&1
+# 2am Pacific: backups
+0 10 * * * /opt/commongood/deploy/backup.sh >> /var/log/commongood-backup.log 2>&1

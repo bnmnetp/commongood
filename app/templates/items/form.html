@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit item" if item else "Share something" }}{% endblock %}
+{% block content %}
+<div class="narrow">
+<h1>{{ "Edit “" ~ item.title ~ "”" if item else "Share something" }}</h1>
+<form method="post" enctype="multipart/form-data" class="card stack">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div><label for="title">What is it?</label>
+    <input id="title" name="title" type="text" maxlength="120" value="{{ form.title or '' }}" placeholder="e.g. 6-foot step ladder" required></div>
+  <div><label for="category_id">Category</label>
+    <select id="category_id" name="category_id" required>
+      <option value="">Choose one…</option>
+      {% for c in categories %}<option value="{{ c.id }}" {% if form.category_id == c.id %}selected{% endif %}>{{ c.icon }} {{ c.name }}</option>{% endfor %}
+    </select></div>
+  <div><label for="description">Details <span class="hint">optional: size, ages, anything a borrower should know</span></label>
+    <textarea id="description" name="description">{{ form.description or '' }}</textarea></div>
+  <div><label for="condition">Condition</label>
+    <select id="condition" name="condition">
+      {% for n, w in [(5, "Like new"), (4, "Very good"), (3, "Good"), (2, "Fair"), (1, "Poor")] %}
+      <option value="{{ n }}" {% if form.condition == n %}selected{% endif %}>{{ n }} – {{ w }}</option>{% endfor %}
+    </select></div>
+  <div><label for="photo">Photo <span class="hint">optional. Location data is removed automatically.</span></label>
+    {% if item and item.photo %}<img src="/photos/{{ item.photo }}" alt="" style="max-width:200px;border-radius:8px;display:block;margin-bottom:.4rem">
+      <label style="font-weight:400"><input type="checkbox" name="remove_photo" value="true"> Remove this photo</label>{% endif %}
+    <input id="photo" name="photo" type="file" accept="image/*"></div>
+  <div class="row"><button type="submit">{{ "Save changes" if item else "Share it" }}</button> <a href="/mine">Cancel</a></div>
+</form>
+</div>
+{% endblock %}

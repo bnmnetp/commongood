@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="narrow">
+<h1>Your settings</h1>
+<form method="post" class="card stack">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div><label for="name">Your name</label><input id="name" name="name" type="text" value="{{ user.name }}" required></div>
+  <div><label for="phone">Mobile phone</label><input id="phone" name="phone" type="tel" value="{{ user.phone or '' }}"></div>
+  <div><label for="notify_by">Tell me about loan requests by</label>
+    <select id="notify_by" name="notify_by">
+      {% for v, l in [("email", "Email"), ("sms", "Text message"), ("both", "Both email and text")] %}
+      <option value="{{ v }}" {% if user.notify_by.value == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select></div>
+  <p class="muted">Email: {{ user.email }}<br>Address: {{ user.street_address }}<br>To change these, please ask a volunteer.</p>
+  <button type="submit">Save</button>
+</form>
+</div>
+{% endblock %}

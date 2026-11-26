@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stars, rating_input %}
+{% block title %}Loans{% endblock %}
+{% block content %}
+<h1>Loans</h1>
+
+<h2>Things I'm lending</h2>
+{% if not lending %}<p class="muted">No requests or loans right now.</p>{% endif %}
+<div class="stack">
+{% for l in lending %}
+<div class="card stack">
+  <div><strong>{{ l.item.title }}</strong> · {{ l.borrower.name }}
+    {% if l.status.value == "requested" %}<span class="badge warn">Wants to borrow</span>
+    {% elif l.status.value == "approved" %}<span class="badge">Waiting for pickup</span>
+    {% else %}<span class="badge ok">Lent out · due {{ l.due_at.strftime("%b %d") }}</span>{% endif %}</div>
+  {% if l.status.value == "requested" %}
+    {% set r = records[l.borrower_id] %}
+    <div class="muted">{{ l.borrower.name }} has borrowed {{ r.completed }} time{{ "" if r.completed == 1 else "s" }} before
+      {%- if r.open_flags %} · <span class="badge warn">{{ r.open_flags }} open concern{{ "" if r.open_flags == 1 else "s" }}</span>{% else %} with no problems{% endif %}.
+      Asked for {{ l.loan_days }} days.</div>
+    {% if l.message %}<p style="white-space:pre-line">“{{ l.message }}”</p>{% endif %}
+    <div class="row">
+      <form method="post" action="/loans/{{ l.id }}/approve" class="row"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <label for="d{{ l.id }}" style="margin:0">Days</label>
+        <input id="d{{ l.id }}" type="number" name="loan_days" min="1" max="60" value="{{ l.loan_days }}" style="width:5.5rem">
+        <button>Say yes</button></form>
+      <form method="post" action="/loans/{{ l.id }}/decline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Not this time</button></form>
+    </div>
+  {% elif l.status.value == "approved" %}
+    <div class="muted">Contact: {{ l.borrower.phone or "" }} {{ l.borrower.email }}</div>
+    <form method="post" action="/loans/{{ l.id }}/cancel"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">Call it off</button></form>
+  {% else %}
+    <div class="muted">Picked up {{ l.picked_up_at.strftime("%b %d") }}, rated {{ stars(l.pickup_condition) }} by {{ l.borrower.name }}.
+      Contact: {{ l.borrower.phone or "" }} {{ l.borrower.email }}</div>
+    <details><summary>It's back – rate the condition</summary>
+      <form method="post" action="/loans/{{ l.id }}/return" class="stack" style="margin-top:.6rem">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {{ rating_input("condition", "How is it now?") }}
+        <div><label for="rn{{ l.id }}">Notes <span class="hint">optional</span></label><textarea id="rn{{ l.id }}" name="notes"></textarea></div>
+        <button>Mark as returned</button>
+      </form></details>
+  {% endif %}
+</div>
+{% endfor %}
+</div>
+
+<h2>Things I'm borrowing</h2>
+{% if not borrowing %}<p class="muted">Nothing right now. <a href="/">Browse what's available</a>.</p>{% endif %}
+<div class="stack">
+{% for l in borrowing %}
+<div class="card stack">
+  <div><strong>{{ l.item.title }}</strong>
+    {% if l.status.value == "requested" %}<span class="badge">Waiting for the owner</span>
+    {% elif l.status.value == "approved" %}<span class="badge ok">Approved – arrange pickup</span>
+    {% else %}<span class="badge ok">Due back {{ l.due_at.strftime("%A, %b %d") }}</span>{% endif %}</div>
+  {% if l.status.value == "requested" %}
+    <form method="post" action="/loans/{{ l.id }}/cancel"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Withdraw request</button></form>
+  {% else %}
+    {% set o = l.item.owner %}
+    <div>Owner: <strong>{{ o.name }}</strong><br>Pickup at: {{ o.street_address }}<br>
+      Phone: {{ o.phone or "not given" }} · Email: <a href="mailto:{{ o.email }}">{{ o.email }}</a></div>
+    {% if l.status.value == "approved" %}
+    <details open><summary>I picked it up – rate the condition</summary>
+      <form method="post" action="/loans/{{ l.id }}/pickup" class="stack" style="margin-top:.6rem">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {{ rating_input("condition", "What condition is it in?") }}
+        <div><label for="pn{{ l.id }}">Notes <span class="hint">optional, e.g. “small scratch on the side”</span></label><textarea id="pn{{ l.id }}" name="notes"></textarea></div>
+        <button>I picked it up</button>
+      </form></details>
+    <form method="post" action="/loans/{{ l.id }}/cancel"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">I don't need it after all</button></form>
+    {% endif %}
+  {% endif %}
+</div>
+{% endfor %}
+</div>
+
+{% if history %}
+<h2>Past loans</h2>
+<table>
+  <tr><th>Item</th><th>With</th><th>Status</th><th>Condition out → back</th></tr>
+  {% for l in history %}
+  <tr><td>{{ l.item.title }}</td>
+    <td>{{ l.borrower.name if l.item.owner_id == user.id else l.item.owner.name }}</td>
+    <td>{{ l.status.value.replace("_", " ")|capitalize }}</td>
+    <td>{% if l.pickup_condition %}{{ l.pickup_condition }}/5{% endif %}{% if l.return_condition %} → {{ l.return_condition }}/5{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

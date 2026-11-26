@@ -1,0 +1,5 @@
+# Optional: street names that are inside Heritage Palms.
+# While this list is empty, any address within RADIUS_MILES of the clubhouse is accepted.
+# Once it has entries, the address must ALSO be on one of these streets.
+# Write names as the Census geocoder returns them, e.g. "HERITAGE PALMS DR S".
+streets: []

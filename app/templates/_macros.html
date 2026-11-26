@@ -1,0 +1,18 @@
+{% macro stars(n) -%}
+<span class="stars" aria-label="{{ n }} out of 5">{{ "★" * n }}{{ "☆" * (5 - n) }}</span>
+{%- endmacro %}
+
+{% macro condition_words(n) -%}
+{{ {1: "Poor", 2: "Fair", 3: "Good", 4: "Very good", 5: "Like new"}[n] }}
+{%- endmacro %}
+
+{% macro rating_input(name, legend, selected=none) %}
+<fieldset class="rating">
+  <legend>{{ legend }}</legend>
+  {% for n, word in [(5, "Like new"), (4, "Very good"), (3, "Good"), (2, "Fair"), (1, "Poor")] %}
+  <label><input type="radio" name="{{ name }}" value="{{ n }}" required {% if selected == n %}checked{% endif %}>{{ n }} – {{ word }}</label>
+  {% endfor %}
+</fieldset>
+{% endmacro %}
+
+{% macro csrf_field(csrf) %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}

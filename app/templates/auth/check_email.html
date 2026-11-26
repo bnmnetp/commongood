@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Check your email{% endblock %}
+{% block content %}
+<div class="card narrow stack">
+  <h1>Please check your email</h1>
+  <p>We sent a confirmation link{% if email %} to <strong>{{ email }}</strong>{% endif %}. Open it to finish joining Common Good.</p>
+  <p class="muted">Don't see it? Check your spam or junk folder. You can <a href="/login">sign in</a> again to have it re-sent.</p>
+</div>
+{% endblock %}

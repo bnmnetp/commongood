@@ -1,0 +1,27 @@
+# Categories shown in Common Good. Add a new entry here and restart,
+# or add one from the Admin > Categories page. Slugs must be unique.
+- slug: tools
+  name: Tools
+  icon: "🔧"
+- slug: grandkids
+  name: Toys for Grandkids
+  icon: "🧸"
+- slug: garden
+  name: Garden & Yard
+  icon: "🌱"
+- slug: kitchen
+  name: Kitchen & Entertaining
+  icon: "🍳"
+- slug: games
+  name: Sports & Games
+  icon: "⛳"
+- slug: mobility
+  name: Mobility & Medical
+  icon: "🦯"
+- slug: travel
+  name: Travel & Luggage
+  icon: "🧳"
+- slug: other
+  name: Other
+  icon: "📦"
+  sort_order: 999

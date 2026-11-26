@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stars, condition_words %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<p><a href="/">← Back to browsing</a></p>
+<div class="row" style="align-items:flex-start; gap:1.5rem">
+  <div style="flex:1 1 360px">
+    {% if item.photo %}<img class="photo-lg" src="/photos/{{ item.photo }}" alt="Photo of {{ item.title }}">
+    {% else %}<div class="thumb photo-lg" aria-hidden="true">{{ item.category.icon or "📦" }}</div>{% endif %}
+  </div>
+  <div style="flex:1 1 360px" class="stack">
+    <h1>{{ item.title }}</h1>
+    <p class="muted">{{ item.category.icon }} {{ item.category.name }}</p>
+    <p>Condition: {{ stars(item.condition) }} {{ condition_words(item.condition) }}</p>
+    {% if item.description %}<p style="white-space:pre-line">{{ item.description }}</p>{% endif %}
+
+    {% if mine %}
+      <div class="card">This is your item. <a href="/mine/{{ item.id }}/edit">Edit it</a></div>
+    {% elif my_request %}
+      <div class="card">You've already asked to borrow this. See <a href="/loans">your loans</a>.</div>
+    {% else %}
+      <form method="post" action="/items/{{ item.id }}/request" class="card stack">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <h2 style="margin-top:0">Ask to borrow</h2>
+        <div><label for="loan_days">For how many days?</label>
+          <input id="loan_days" name="loan_days" type="number" min="1" max="{{ max_days }}" value="{{ default_days }}" style="max-width:8rem"></div>
+        <div><label for="message">A note to the owner <span class="hint">optional</span></label>
+          <textarea id="message" name="message" placeholder="e.g. My grandkids visit next weekend."></textarea></div>
+        <button type="submit">Ask to borrow</button>
+        <p class="muted">The owner will get your request. If they say yes, you'll see how to reach them.</p>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

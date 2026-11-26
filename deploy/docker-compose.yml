@@ -1,0 +1,27 @@
+# On the droplet:  cd /opt/commongood && docker compose -f deploy/docker-compose.yml up -d --build
+services:
+  app:
+    build: ..
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      DATABASE_URL: sqlite:////srv/data/commongood.db
+      UPLOAD_DIR: /srv/data/uploads
+      HTTPS_ONLY_COOKIES: "true"
+    volumes:
+      - ../data:/srv/data
+      - ../config:/srv/config:ro   # edit categories.yaml / hp_streets.yaml without rebuilding
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [app]
+
+volumes:
+  caddy_data:

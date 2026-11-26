@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<p><a href="/admin">← Admin</a></p>
+<h1>Categories</h1>
+<table>
+  <tr><th>Icon</th><th>Name</th><th>Order</th><th>Shown</th><th></th></tr>
+  {% for c in categories %}
+  <tr>
+    <td><input form="cat{{ c.id }}" type="text" name="icon" value="{{ c.icon }}" style="width:4rem" aria-label="Icon"></td>
+    <td><input form="cat{{ c.id }}" type="text" name="name" value="{{ c.name }}" aria-label="Name"></td>
+    <td><input form="cat{{ c.id }}" type="number" name="sort_order" value="{{ c.sort_order }}" style="width:6rem" aria-label="Order"></td>
+    <td><input form="cat{{ c.id }}" type="checkbox" name="active" value="true" {% if c.active %}checked{% endif %} aria-label="Shown"></td>
+    <td><form id="cat{{ c.id }}" method="post" action="/admin/categories/{{ c.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Save</button></form></td></tr>
+  {% endfor %}
+</table>
+<h2>Add a category</h2>
+<form method="post" action="/admin/categories" class="card row">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="text" name="icon" placeholder="🎨" style="width:4rem">
+  <input type="text" name="name" placeholder="e.g. Crafts & Hobbies" required style="flex:1 1 260px">
+  <input type="number" name="sort_order" value="100" style="width:6rem" aria-label="Order">
+  <button>Add</button>
+</form>
+{% endblock %}

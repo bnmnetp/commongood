@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stars %}
+{% block content %}
+<h1>What would you like to borrow?</h1>
+<form method="get" action="/" class="searchbar" role="search">
+  <label for="q" class="sr" style="position:absolute;left:-9999px">Search</label>
+  <input id="q" type="search" name="q" value="{{ q }}" placeholder="Try “ladder”, “high chair”, “drill”…">
+  {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+  <button type="submit">Search</button>
+</form>
+<nav class="chips" aria-label="Categories">
+  <a class="chip {% if not category %}on{% endif %}" href="/?q={{ q|urlencode }}">All</a>
+  {% for c in categories %}
+  <a class="chip {% if category == c.slug %}on{% endif %}" href="/?category={{ c.slug }}&q={{ q|urlencode }}">{{ c.icon }} {{ c.name }}</a>
+  {% endfor %}
+</nav>
+{% if items %}
+<div class="grid">
+  {% for item in items %}
+  <a class="item-card" href="/items/{{ item.id }}">
+    {% if item.photo %}<img class="thumb" src="/photos/{{ item.photo }}" alt="" loading="lazy">
+    {% else %}<div class="thumb" aria-hidden="true">{{ item.category.icon or "📦" }}</div>{% endif %}
+    <div class="body">
+      <h3>{{ item.title }}</h3>
+      <div class="muted">{{ item.category.name }}</div>
+      <div>{{ stars(item.condition) }}</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <p>Nothing available matches that right now{% if q %} for “{{ q }}”{% endif %}.</p>
+  <p class="muted">Items that are lent out don't show here. Try again in a few days, or <a href="/mine/new">share something of your own</a>.</p>
+</div>
+{% endif %}
+{% endblock %}

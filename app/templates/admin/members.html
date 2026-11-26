@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<p><a href="/admin">← Admin</a></p>
+<h1>Members</h1>
+<form class="searchbar"><input type="search" name="q" value="{{ q }}" placeholder="Name or email"><button>Search</button></form>
+<table>
+  <tr><th>Name</th><th>Email / phone</th><th>Address</th><th>Concerns</th><th></th></tr>
+  {% for m in members %}
+  <tr><td>{{ m.name }}{% if m.is_admin %} <span class="badge">admin</span>{% endif %}{% if not m.email_verified %} <span class="badge">unconfirmed</span>{% endif %}</td>
+    <td>{{ m.email }}<br>{{ m.phone or "" }}</td><td>{{ m.street_address }}</td><td>{{ flag_counts.get(m.id, 0) }}</td>
+    <td>{% if m.id != user.id %}<form method="post" action="/admin/members/{{ m.id }}/toggle"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="{{ 'danger' if m.is_active else 'secondary' }}">{{ "Pause" if m.is_active else "Reactivate" }}</button></form>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
